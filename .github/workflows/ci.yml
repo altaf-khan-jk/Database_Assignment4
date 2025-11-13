@@ -1,0 +1,67 @@
+name: CI - Flyway + Tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8
+        env:
+          MYSQL_ROOT_PASSWORD: rootpass
+          MYSQL_DATABASE: appdb
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -prootpass"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=30
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Wait for MySQL to start
+        run: |
+          for i in {1..60}; do
+            mysqladmin ping -h 127.0.0.1 -prootpass && exit 0
+            sleep 2
+          done
+          exit 1
+
+      - name: Create app user (same as local)
+        run: |
+          mysql -h 127.0.0.1 -uroot -prootpass -e "
+            CREATE USER IF NOT EXISTS 'appuser'@'%' IDENTIFIED BY 'apppass';
+            GRANT ALL PRIVILEGES ON appdb.* TO 'appuser'@'%';
+            FLUSH PRIVILEGES;"
+
+      # Run migrations using Flyway Docker image in ONE line
+      - name: Run migrations (initial + incremental)
+        run: |
+          docker run --rm --network host -v "$GITHUB_WORKSPACE/flyway:/flyway/sql" -e FLYWAY_URL="jdbc:mysql://127.0.0.1:3306/appdb?allowPublicKeyRetrieval=true&useSSL=false" -e FLYWAY_USER="appuser" -e FLYWAY_PASSWORD="apppass" flyway/flyway -locations=filesystem:/flyway/sql/migrations_initial,filesystem:/flyway/sql/migrations_incremental migrate
+
+      - name: Run CRUD tests
+        env:
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_NAME: appdb
+          DB_USER: appuser
+          DB_PASS: apppass
+        run: pytest -q
+
+      - name: Deployment done message
+        run: echo "Deployment done for commit $GITHUB_SHA"
