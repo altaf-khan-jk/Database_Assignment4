@@ -4,9 +4,9 @@ This project automates MySQL database setup, schema migrations, and CRUD validat
 
 ---
 
-## 📌 What This Project Includes (Q2 Only)
+##  What This Project Includes (Q2 Only)
 
-### ✔ Ansible Playbooks
+###  Ansible Playbooks
 `ansible/up.yml`  
 - Creates Docker network  
 - Starts MySQL 8 container  
@@ -18,7 +18,7 @@ This project automates MySQL database setup, schema migrations, and CRUD validat
 
 ---
 
-## ✔ Flyway Migrations
+## Flyway Migrations
 
 ### **migrations_initial/**
 - `V1__create_subscribers.sql`  
@@ -30,7 +30,7 @@ This project automates MySQL database setup, schema migrations, and CRUD validat
 
 ---
 
-## ✔ GitHub Actions CI/CD (`ci.yml`)
+## GitHub Actions CI/CD (`ci.yml`)
 
 The workflow:
 
@@ -44,7 +44,7 @@ The workflow:
 
 ---
 
-## ✔ Automated CRUD Tests (`tests/test_subscribers.py`)
+## Automated CRUD Tests (`tests/test_subscribers.py`)
 
 Tests verify:
 
@@ -59,46 +59,33 @@ Ports used:
 
 ---
 
-## 📌 How to Run Locally
+## How to Run Locally
 
-### ▶ Start MySQL + run migrations
+### Start MySQL + run migrations
 ```bash
 ansible-playbook ansible/up.yml
 ```
 
-### ▶ Create virtual environment
+### Create virtual environment
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 ```
 
-### ▶ Install dependencies
+### Install dependencies
 ```bash
 pip install -r requirements.txt
 ```
 
-### ▶ Run tests
+### Run tests
 ```bash
 pytest -q
 ```
 
-### ▶ Tear down environment
+### Tear down environment
 ```bash
 ansible-playbook ansible/down.yml
 ```
 
 ---
 
-## 📌 Q2 Deliverables Completed
-
-- ✔ Ansible up/down playbooks  
-- ✔ Flyway initial + incremental migrations  
-- ✔ CI/CD pipeline  
-- ✔ CRUD test automation  
-- ✔ requirements.txt  
-- ✔ README.md (Q2 only)
-
----
-
-## ✅ Status
-Q2 is fully completed and ready for submission.
